@@ -1,12 +1,13 @@
-# SlackLess
+# SitUp Sis
 
-SlackLess is a productivity app to monitor and limit time spent on distracting apps. Built using Apple’s Screen Time APIs with SwiftUI and Clean Architecture.
+SitUp Sis is an iOS Screen Time app that blocks selected distraction apps and requires a sit-up challenge to unlock temporary access.
 
 ## Features
-- DeviceActivityMonitor & Shield Extensions
-- Daily usage dashboards
-- App time limits
-- Push notifications
+- FamilyControls + ManagedSettings app/category shielding
+- Challenge-gated unlock flow (`challengePending` -> `inChallenge` -> `unlockedWindow`)
+- Sit-up challenge screen with camera-based rep counting
+- Safety fallback unlock with cooldown and reduced unlock duration
+- Daily usage dashboards and existing progress reporting from the base project
 
 ## Tech Stack
-SwiftUI, Firebase, RxSwift, Clean Architecture, DeviceActivity APIs
+UIKit, RxSwift, SnapKit, DeviceActivity APIs, Vision (with MediaPipe integration point abstraction)

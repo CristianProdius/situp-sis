@@ -50,19 +50,8 @@ extension ShieldActionExtension {
             case .remind:
                 completionHandler(.defer)
             case .lock:
-//                TODO: Refactor to optimize fetching DayData
-                guard var dayData = repository.getDayData(for: Date().getDate()) else {
-                    completionHandler(.defer)
-                    return
-                }
-                
-                store.shield.reset()
-                
-                dayData.unlocks += 1
-                repository.set(dayData: dayData)
-                _ = SLLocker.shared.updateLock(dayData: dayData)
-                
-                completionHandler(.defer)
+                repository.set(shieldUnlockState: .challengePending)
+                completionHandler(.close)
             }
         @unknown default:
             fatalError()

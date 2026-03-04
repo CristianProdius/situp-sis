@@ -1,6 +1,6 @@
 //
 //  SummarySelectedAppsDashboardView.swift
-//  SlackLess
+//  SitUpSis
 //
 //  Created by Daniyar Kurmanbayev on 2023-07-07.
 //

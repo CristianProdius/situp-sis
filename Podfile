@@ -10,7 +10,7 @@ def shared_pods
   pod 'SnapKit'
 end
 
-target 'SlackLess' do
+target 'SitUpSis' do
   shared_pods
   
   # Cache and Storage
@@ -22,12 +22,6 @@ target 'SlackLess' do
   pod 'ReachabilitySwift'
   pod 'Alamofire'
   pod 'Moya/RxSwift'
-  
-  # Firebase
-  pod 'Firebase/Analytics'
-  pod 'Firebase/Crashlytics'
-  pod 'FirebaseAppCheck'
-  pod 'FirebaseFirestore'
   
   # Helpers
   pod 'SwiftFormat'

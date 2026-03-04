@@ -8,7 +8,7 @@
 	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.kz.slackless.main</string>
+		<string>group.com.prodius.situps.main</string>
 	</array>
 </dict>
 </plist>

@@ -13,6 +13,10 @@ protocol Repository: AnyObject {
     func set(dayData: DayData)
     func getShield() -> SLShield?
     func set(shield: SLShield?)
+    func getUnlockSession() -> UnlockSession?
+    func set(unlockSession: UnlockSession?)
+    func getShieldUnlockState() -> ShieldUnlockState
+    func set(shieldUnlockState: ShieldUnlockState)
 }
 
 final class RepositoryImpl: Repository {
@@ -36,5 +40,21 @@ final class RepositoryImpl: Repository {
     
     func set(shield: SLShield?) {
         keyValueStorage.persist(shield: shield)
+    }
+
+    func getUnlockSession() -> UnlockSession? {
+        keyValueStorage.unlockSession
+    }
+
+    func set(unlockSession: UnlockSession?) {
+        keyValueStorage.persist(unlockSession: unlockSession)
+    }
+
+    func getShieldUnlockState() -> ShieldUnlockState {
+        keyValueStorage.shieldUnlockState
+    }
+
+    func set(shieldUnlockState: ShieldUnlockState) {
+        keyValueStorage.persist(shieldUnlockState: shieldUnlockState)
     }
 }

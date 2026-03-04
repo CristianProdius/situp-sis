@@ -34,36 +34,73 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     private func makeShieldConfiguration() -> ShieldConfiguration {
         guard let shield = repository.getShield()
         else { return makeShieldConfiguration(state: .lock) }
-        guard let dayData = repository.getDayData()
-        else { return makeShieldConfiguration(state: shield.state) }
-        
+        let unlockState = repository.getShieldUnlockState()
+        let unlockSession = repository.getUnlockSession()
         var timeValue: TimeInterval?
+        var secondaryButtonTitle: String?
         
         switch shield.state {
         case .remind:
-            timeValue = dayData.timeLimit - shield.threshold
+            if let dayData = repository.getDayData() {
+                timeValue = dayData.timeLimit - shield.threshold
+            }
+            secondaryButtonTitle = nil
         case .lock:
-            let unlockTime = TimeInterval(dayData.unlocks * Constants.Settings.unlockMinutes * 60)
-            if unlockTime > 0 {
-                timeValue = unlockTime
+            switch unlockState {
+            case .challengePending:
+                secondaryButtonTitle = "Open SitUp Sis"
+            case .inChallenge:
+                secondaryButtonTitle = "Finish Sit-Up Challenge"
+            case .unlockedWindow:
+                if let unlockSession, unlockSession.isActive {
+                    timeValue = max(0, unlockSession.expiresAt.timeIntervalSinceNow)
+                    secondaryButtonTitle = nil
+                } else {
+                    secondaryButtonTitle = "Do Sit-Ups to Unlock"
+                }
+            case .locked:
+                secondaryButtonTitle = "Do Sit-Ups to Unlock"
             }
         }
         
-        return makeShieldConfiguration(state: shield.state, timeValue: timeValue)
+        return makeShieldConfiguration(
+            state: shield.state,
+            timeValue: timeValue,
+            secondaryButtonTitle: secondaryButtonTitle
+        )
     }
     
-    private func makeShieldConfiguration(state: SLShield.State, timeValue: TimeInterval? = nil) -> ShieldConfiguration {
-        .init(backgroundBlurStyle: .regular,
-                     backgroundColor: UIColor.random(),
-                     icon: SLImages.getEmoji(.allCases.randomElement()!),
-                     title: .init(text: SLTexts.Shield.title.localized(),
-                                  color: SLColors.white.getColor() ?? .white),
-                     subtitle: .init(text: state.getSubtitle(with: timeValue),
-                                     color: SLColors.white.getColor() ?? .white),
-                     primaryButtonLabel: .init(text: state.getPrimaryButtonTitle(),
-                                               color: SLColors.black.getColor() ?? .black),
-                     primaryButtonBackgroundColor: SLColors.white.getColor(),
-                     secondaryButtonLabel: .init(text: state.getSecondaryButtonTitle(with: TimeInterval(Constants.Settings.unlockMinutes*60)),
-                                                 color: SLColors.white.getColor() ?? .white))
+    private func makeShieldConfiguration(
+        state: SLShield.State,
+        timeValue: TimeInterval? = nil,
+        secondaryButtonTitle: String? = nil
+    ) -> ShieldConfiguration {
+        let secondaryLabel: ShieldConfiguration.Label?
+        if state == .lock {
+            let text = secondaryButtonTitle ?? state.getSecondaryButtonTitle(with: TimeInterval(Constants.Settings.unlockMinutes*60))
+            secondaryLabel = .init(text: text, color: SLColors.white.getColor() ?? .white)
+        } else {
+            secondaryLabel = nil
+        }
+
+        return ShieldConfiguration(
+            backgroundBlurStyle: .regular,
+            backgroundColor: UIColor.random(),
+            icon: SLImages.getEmoji(.allCases.randomElement()!),
+            title: .init(
+                text: SLTexts.Shield.title.localized(),
+                color: SLColors.white.getColor() ?? .white
+            ),
+            subtitle: .init(
+                text: state.getSubtitle(with: timeValue),
+                color: SLColors.white.getColor() ?? .white
+            ),
+            primaryButtonLabel: .init(
+                text: state.getPrimaryButtonTitle(),
+                color: SLColors.black.getColor() ?? .black
+            ),
+            primaryButtonBackgroundColor: SLColors.white.getColor(),
+            secondaryButtonLabel: secondaryLabel
+        )
     }
 }

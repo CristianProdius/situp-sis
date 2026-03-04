@@ -11,6 +11,8 @@ import FamilyControls
 protocol Repository: AnyObject {
     func getShield() -> SLShield?
     func getDayData() -> DayData?
+    func getShieldUnlockState() -> ShieldUnlockState
+    func getUnlockSession() -> UnlockSession?
 }
 
 final class RepositoryImpl: Repository {
@@ -27,5 +29,12 @@ final class RepositoryImpl: Repository {
     func getDayData() -> DayData? {
         keyValueStorage.getDayData(for: Date().getDate())
     }
-}
 
+    func getShieldUnlockState() -> ShieldUnlockState {
+        keyValueStorage.shieldUnlockState
+    }
+
+    func getUnlockSession() -> UnlockSession? {
+        keyValueStorage.unlockSession
+    }
+}
